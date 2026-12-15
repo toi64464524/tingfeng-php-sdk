@@ -1,0 +1,18 @@
+{
+  "name": "tingfeng/merchant",
+  "description": "听风商户 OpenAPI SDK",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*"
+  },
+  "autoload": {
+    "files": [
+      "src/Client.php"
+    ]
+  },
+  "homepage": "https://github.com/toi64464524/tingfeng-php-sdk",
+  "support": {
+    "source": "https://github.com/toi64464524/tingfeng-php-sdk",
+    "issues": "https://github.com/toi64464524/tingfeng-php-sdk/issues"
+  }
+}
