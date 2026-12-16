@@ -12,7 +12,9 @@ $page = $client->addresses(25);
 if ($page['next_after_id']) $page = $client->addresses(25, $page['next_after_id']);
 
 $basis = ['height' => $height];
-$item = $client->createAddress(['address'=>$address, 'effective_basis'=>$basis, 'custom_reference'=>'客户-42'])['monitor'];
+$item = $client->createAddress(['address'=>$address, 'effective_basis'=>$basis, 'custom_reference'=>'客户-42',
+    'rule_mode'=>'custom', 'event_codes'=>['ethereum.usdt.income'],
+    'event_options'=>['transaction_types'=>[Client::TRANSACTION_NORMAL]]])['monitor'];
 $key = $item['id'];
 $detail = $client->address($key)['monitor'];
 $paused = $client->updateAddress($key, ['rule_version'=>$detail['rule_version'], 'own_state'=>'paused', 'effective_basis'=>$basis])['monitor'];
@@ -22,6 +24,7 @@ catch (Tingfeng\ApiError $e) { if ($e->getCode() !== 404) throw $e; }
 $headers = json_decode(getenv('TF_TEST_HEADERS'),true);
 $body = getenv('TF_TEST_BODY');
 $batch = Client::verifyWebhook(getenv('TF_WEBHOOK_KEY_ID'), getenv('TF_WEBHOOK_SECRET'), $headers, $body);
+if (array_column($batch['notifications'], 'transaction_type') !== [Client::TRANSACTION_NORMAL, Client::TRANSACTION_INTERNAL]) throw new Exception();
 if ($batch['request_id'] !== 'batch1') throw new Exception();
 try { Client::verifyWebhook('hook_demo',getenv('TF_WEBHOOK_SECRET'),$headers,$body.' '); throw new Exception(); }
 catch (InvalidArgumentException) {}

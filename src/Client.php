@@ -9,6 +9,9 @@ final class ApiError extends RuntimeException {}
 
 final class Client
 {
+    public const TRANSACTION_NORMAL = 'normal';
+    public const TRANSACTION_INTERNAL = 'internal';
+
     private string $origin;
     public function __construct(string $baseUrl, private string $keyId, private string $secret)
     {
