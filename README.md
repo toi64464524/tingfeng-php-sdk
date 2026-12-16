@@ -2,9 +2,22 @@
 
 适用 OpenAPI v1，SDK 版本 v1.0.0。用于商户服务端管理一个应用的监控地址、接收 Webhook。首次接入先运行只读示例，看到本应用的 `app_` 编号后再添加地址。
 
+[在线接口手册](API.md) · [六链事件字典](API.md#5-六链完整事件码) · [交易类型筛选](#按交易类型筛选)
+
 ## 1. 接入准备
 
-PHP 8.1+，启用 curl 扩展。在业务项目根目录执行以下命令。第一条将 GitHub 仓库注册为当前项目的 Composer 软件源，第二条安装指定版本。
+PHP 8.1+，启用 curl 扩展。在业务项目根目录安装。
+
+以下命令固定到支持交易类型筛选的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
+
+```bash
+composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
+composer require "tingfeng/merchant:1.0.0.x-dev#6d9b675e21ce46bb70feac1d377a5e3866be14e5"
+```
+
+**从 GitHub 安装 v1.0.0**
+
+第一条命令将 GitHub 仓库注册为当前项目的 Composer 软件源，第二条安装指定版本。
 
 ```bash
 composer config repositories.tingfeng vcs https://github.com/toi64464524/tingfeng-php-sdk.git
@@ -17,7 +30,7 @@ composer require tingfeng/merchant:1.0.0
 
 环境变量 | 到哪里取 | 用途
 ---|---|---
-`TF_BASE_URL` | 测试环境 `https://tingfeng-api.te-dd.com`，正式域名另行提供 | 只填根域名，SDK 自动加 `/api/v1`
+`TF_BASE_URL` | 正式环境 `https://tingfeng-api.te-dd.com` | 只填根域名，SDK 自动加 `/api/v1`
 `TF_API_KEY_ID` | 应用详情中的 OpenAPI Key ID | 请求身份
 `TF_API_SECRET` | 同一应用的 API Secret | 发送请求时计算签名
 `TF_WEBHOOK_KEY_ID` | 同一应用的 Webhook Key ID | 接收回调时核对身份
@@ -37,7 +50,7 @@ Windows PowerShell 使用 `$env:TF_BASE_URL = 'https://tingfeng-api.te-dd.com'`�
 
 ## 2. 第一次请求
 
-在本目录运行 `php example.php`。示例只查应用信息，不修改监控地址。
+克隆 [SDK 仓库](https://github.com/toi64464524/tingfeng-php-sdk) 后可在仓库根目录运行 `php example.php`。使用 Composer 安装的业务项目可直接运行下方代码。示例只查应用信息，不修改监控地址。
 
 ```php
 <?php
@@ -124,10 +137,24 @@ $batch = Client::verifyWebhook(getenv('TF_WEBHOOK_KEY_ID'), getenv('TF_WEBHOOK_S
 
 ## 7. 本地自测
 
-测试工具需要 Python 3.10+ 和当前语言运行环境。进入本目录执行下列命令，Windows 可把 `python` 换成 `py -3`。工具使用本机回环地址、临时密钥和合成数据，不需要商户账号。
+下列命令在 SDK 源码仓库根目录执行，需要 Python 3.10+ 和当前语言运行环境。Windows 可把 `python` 换成 `py -3`。工具使用本机回环地址、临时密钥和合成数据，不需要商户账号。
 
 ```bash
 python tests/mock.py php test.php
 ```
 
 看到 `PASS` 即通过。覆盖七个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
+
+## 按交易类型筛选
+
+商户后台先在应用的事件设置中勾选允许的交易类型和事件。OpenAPI 管理地址规则，不能借此放宽应用限制。继承应用时省略 `event_codes` 和 `event_options`。
+
+创建或更新地址时，使用 `rule_mode: custom`，传入完整的 `event_codes` 和生效高度，更新时还需当前 `rule_version`。以下代码在已有请求参数中设置只收普通交易，保留其他事件参数。
+
+```php
+$data['event_options']['transaction_types'] = [Client::TRANSACTION_NORMAL];
+```
+
+仅收内部交易时改用 `Client::TRANSACTION_INTERNAL`。两种都收可省略该字段，或同时传两个值。不要传空数组或 `mixed`。
+
+验签后逐条读取 `notifications[].transaction_type`。同笔 TON 交易可同时有普通 NFT 转移或上架拍卖和内部 GRAM 转账，只选普通交易仍能收到已订阅的 NFT 事件。按 `notification_id` 去重。详见 [接口手册](API.md)。
