@@ -6,22 +6,13 @@
 
 ## 1. 接入准备
 
-PHP 8.1+，启用 curl 扩展。在业务项目根目录安装。
+PHP 8.1+，启用 curl 扩展。在已有 `composer.json` 的项目根目录安装。空目录可先执行 `composer init --name=example/merchant --no-interaction`。
 
 以下命令固定到支持交易类型筛选的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
 
 ```bash
 composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
 composer require "tingfeng/merchant:1.0.0.x-dev#6d9b675e21ce46bb70feac1d377a5e3866be14e5"
-```
-
-**从 GitHub 安装 v1.0.0**
-
-第一条命令将 GitHub 仓库注册为当前项目的 Composer 软件源，第二条安装指定版本。
-
-```bash
-composer config repositories.tingfeng vcs https://github.com/toi64464524/tingfeng-php-sdk.git
-composer require tingfeng/merchant:1.0.0
 ```
 
 通过 `vendor/autoload.php` 加载。无需配置 Packagist 账号。也可以直接加载本仓库的 `src/Client.php`。
