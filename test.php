@@ -10,6 +10,26 @@ $client->events();
 $page = $client->addresses(25);
 if ($page['next_after_id']) $page = $client->addresses(25, $page['next_after_id']);
 
+$result = $client->batchCreateAddresses([
+    ["address" => "0x1111111111111111111111111111111111111111"],
+    ["address" => "0x2222222222222222222222222222222222222222", "min_income_usd" => "5"]
+]);
+if ($result['results'][1]['status'] !== 201) throw new Exception('batchCreateAddresses 返回异常');
+$result = $client->batchUpdateAddresses([
+    ["id" => "monitor_A", "own_state" => "paused"],
+    ["id" => "monitor_B", "own_state" => "active", "min_income_usd" => "1"]
+]);
+if ($result['results'][1]['status'] !== 200) throw new Exception('batchUpdateAddresses 返回异常');
+$result = $client->batchDeleteAddresses([
+    ["id" => "monitor_A"],
+    ["id" => "monitor_B"]
+]);
+if ($result['results'][1]['status'] !== 404) throw new Exception('batchDeleteAddresses 返回异常');
+$result = $client->batchQueryAddresses([
+    ["id" => "monitor_A"],
+    ["id" => "monitor_B"]
+]);
+if ($result['results'][1]['status'] !== 200) throw new Exception('batchQueryAddresses 返回异常');
 $batch = $client->batchAddresses('query', [['id'=>'monitor_A'], ['id'=>'monitor_B']]);
 if ($batch['results'][1]['status'] !== 404) throw new Exception('分项错误丢失');
 $client->createAddress($address);
