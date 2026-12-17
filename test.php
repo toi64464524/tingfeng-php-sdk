@@ -15,10 +15,10 @@ $client->updateAddress('monitor_X', ['expires_at'=>1893456000,'min_income_usd'=>
 $client->deleteAddress('monitor_X');
 $item = $client->createAddress(['address'=>$address, 'custom_reference'=>'客户-42',
     'event_codes'=>['ethereum.usdt.income'],
-    'event_options'=>[Client::MIN_INCOME_USD=>"0.10", 'transaction_types'=>[Client::TRANSACTION_NORMAL]]])['monitor'];
+    Client::MIN_INCOME_USD=>"0.10", 'transaction_types'=>[Client::TRANSACTION_NORMAL]])['monitor'];
 $key = $item['id'];
 $detail = $client->address($key)['monitor'];
-$paused = $client->updateAddress($key, ['rule_version'=>$detail['rule_version'], 'rule_mode'=>'inherit','expires_at'=>'2030-01-01T00:00:00.000Z','event_options'=>[Client::MIN_INCOME_USD=>'0.25'], 'own_state'=>'paused'])['monitor'];
+$paused = $client->updateAddress($key, ['rule_version'=>$detail['rule_version'], 'rule_mode'=>'inherit','expires_at'=>'2030-01-01T00:00:00.000Z',Client::MIN_INCOME_USD=>'0.25', 'own_state'=>'paused'])['monitor'];
 $client->deleteAddress($key, ['rule_version'=>$paused['rule_version']]);
 try { $client->address('missing'); throw new Exception(); }
 catch (Tingfeng\ApiError $e) { if ($e->getCode() !== 404) throw $e; }
