@@ -12,7 +12,7 @@ PHP 8.1+，启用 curl 扩展。在已有 `composer.json` 的项目根目录安�
 
 ```bash
 composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
-composer require "tingfeng/merchant:1.0.0.x-dev#a6eaa31de8e1663c7fa7846f26f688321836e10e"
+composer require "tingfeng/merchant:1.0.0.x-dev#e63f975855ea34329eb532c14fafe42c332cbf64"
 ```
 
 通过 `vendor/autoload.php` 加载。无需配置 Packagist 账号。也可以直接加载本仓库的 `src/Client.php`。
@@ -74,7 +74,7 @@ echo $client->app()['app']['id'], PHP_EOL;
 $item = $client->createAddress($address)['monitor'];
 ```
 
-默认从当前链头开始，永不过期。`event_codes` 和 `event_options` 都可省略，默认跟随应用事件，金额不限，监听应用允许的所有交易类型。保存返回的监控编号。若要限制事件、交易类型或金额，可改传创建对象，见 [完整示例](API.md#只接收指定的收款)。
+默认从当前链头开始，永不过期。`event_codes`、`transaction_types` 和 `min_income_usd` 都是可选的顶层字段，默认跟随应用事件，金额不限，监听应用允许的所有交易类型。保存返回的监控编号。若要限制事件、交易类型或金额，可改传创建对象，见 [完整示例](API.md#只接收指定的收款)。
 
 `expires_at` 传未来的 Unix 秒级整数，如 `1893456000`。创建时不传、传 `null` 或空字符串均为永久。修改时省略保留原值，传空取消到期时间。
 
