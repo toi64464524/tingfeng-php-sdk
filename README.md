@@ -8,11 +8,11 @@
 
 PHP 8.1+，启用 curl 扩展。在已有 `composer.json` 的项目根目录安装。空目录可先执行 `composer init --name=example/merchant --no-interaction`。
 
-以下命令固定到支持仅传地址创建、自动读取规则版本的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
+以下命令固定到支持仅传地址创建、省略规则版本和无正文删除的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
 
 ```bash
 composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
-composer require "tingfeng/merchant:1.0.0.x-dev#443173153f8de89c9d4a6975546dcd694c604824"
+composer require "tingfeng/merchant:1.0.0.x-dev#a6eaa31de8e1663c7fa7846f26f688321836e10e"
 ```
 
 通过 `vendor/autoload.php` 加载。无需配置 Packagist 账号。也可以直接加载本仓库的 `src/Client.php`。
@@ -64,7 +64,7 @@ echo $client->app()['app']['id'], PHP_EOL;
 `address` | `GET /api/v1/addresses/{id}` | 传 `monitor_` 业务编号，返回 `monitor`
 `createAddress` | `POST /api/v1/addresses` | 传创建对象，201 返回 `monitor`
 `updateAddress` | `PATCH /api/v1/addresses/{id}` | 传编号及修改对象，返回新版本 `monitor`
-`deleteAddress` | `DELETE /api/v1/addresses/{id}` | 传编号及删除对象，返回 `monitor` 删除结果
+`deleteAddress` | `DELETE /api/v1/addresses/{id}` | 默认无正文，版本可选，返回 `monitor` 删除结果
 
 ## 4. 添加地址
 
@@ -86,7 +86,15 @@ $item = $client->createAddress($address)['monitor'];
 $client->updateAddress($item['id'], ['own_state'=>'paused']);
 ```
 
-`rule_version` 是地址设置的版本号，用于防止并发修改互相覆盖。修改、删除时未提供版本，SDK 会先查询详情。显式传版本不会额外查询。冲突返回 409，不会自动重试。删除后不能在同一应用重新添加相同地址。分页查询时将上一页的 `next_after_id` 原样传入下一次请求，为 null 时结束。
+`rule_version` 是地址设置的版本号，用于防止并发修改互相覆盖。修改和删除时版本均可省略，SDK 直接发送一次请求。服务端按当前版本写入，同一字段以后提交成功的值为准。如需防止覆盖，显式传入编辑前的版本。冲突返回 409，不会自动重试。删除后不能在同一应用重新添加相同地址。分页查询时将上一页的 `next_after_id` 原样传入下一次请求，为 null 时结束。
+
+### 删除地址（不可恢复）
+
+确认不再使用该地址后，传入监控业务编号。默认请求正文为零字节。
+
+```php
+$client->deleteAddress($id);
+```
 
 ## 5. 接收 Webhook
 
