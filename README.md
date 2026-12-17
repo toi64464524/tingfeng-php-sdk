@@ -15,7 +15,7 @@ composer require "tingfeng/merchant:1.0.0.x-dev#b78b44d24b3692018b277b56061c3a66
 
 通过 `vendor/autoload.php` 加载。无需配置 Packagist 账号。也可以直接加载本仓库的 `src/Client.php`。
 
-在商户中心创建并启用应用，选择链和监听事件，配置服务器出口 IP 白名单和 HTTPS 回调地址。每个应用属于一条链，同一个 EVM 地址在 ETH 与 BSC 上需要两套应用配置。
+在商户中心创建并启用应用，选择链和监听事件，配置 HTTPS 回调地址。平台启用 IP 白名单校验时，需放行服务器出口 IP。无论是否校验 IP，请求都必须签名。每个应用属于一条链，同一个 EVM 地址在 ETH 与 BSC 上需要两套应用配置。
 
 环境变量 | 到哪里取 | 用途
 ---|---|---
@@ -64,6 +64,8 @@ echo $client->app()['app']['id'], PHP_EOL;
 `updateAddress` | `PATCH /api/v1/addresses/{id}` | 传编号及修改对象，返回新版本 `monitor`
 `deleteAddress` | `DELETE /api/v1/addresses/{id}` | 默认无正文，版本可选，返回 `monitor` 删除结果
 `batchAddresses` | `POST /api/v1/addresses/batch` | 每批 1–50 项，按原顺序返回 `results`
+
+地址上限取系统基础额度、管理员设置额度、最近一次成功购买的套餐额度中的最大值。新增或恢复时名额不足会返回 409。详见 [地址额度与监听规则](API.md)。
 
 ### 批量操作
 
