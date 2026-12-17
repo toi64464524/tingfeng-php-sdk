@@ -10,7 +10,7 @@ PHP 8.1+，启用 curl 扩展。在已有 `composer.json` 的项目根目录安�
 
 ```bash
 composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
-composer require "tingfeng/merchant:1.0.0.x-dev#e63f975855ea34329eb532c14fafe42c332cbf64"
+composer require "tingfeng/merchant:1.0.0.x-dev#b78b44d24b3692018b277b56061c3a6627b8ed8b"
 ```
 
 通过 `vendor/autoload.php` 加载。无需配置 Packagist 账号。也可以直接加载本仓库的 `src/Client.php`。
@@ -63,6 +63,22 @@ echo $client->app()['app']['id'], PHP_EOL;
 `createAddress` | `POST /api/v1/addresses` | 传创建对象，201 返回 `monitor`
 `updateAddress` | `PATCH /api/v1/addresses/{id}` | 传编号及修改对象，返回新版本 `monitor`
 `deleteAddress` | `DELETE /api/v1/addresses/{id}` | 默认无正文，版本可选，返回 `monitor` 删除结果
+`batchAddresses` | `POST /api/v1/addresses/batch` | 每批 1–50 项，按原顺序返回 `results`
+
+### 批量操作
+
+每批使用同一种操作。添加用 `create`，查询用 `query`，修改、暂停和恢复用 `update`，删除用 `delete`。以下示例仅查询，请替换成已保存的监控编号。
+
+```php
+$result = $client->batchAddresses('query', [
+    ['id' => 'monitor_A'], ['id' => 'monitor_B']
+]);
+foreach ($result['results'] as $row) {
+    echo $row['index'], ' ', $row['status'], PHP_EOL;
+}
+```
+
+HTTP 200 也可能有失败项。按 `index`（从 0 开始）对应输入，检查每项 `status`，只重试需要处理的失败项。[查看全部批量示例](API.md#批量操作) · [查看各事件的完整回调 JSON](API.md#5-六链完整事件码)
 
 ## 4. 添加地址
 
@@ -131,4 +147,4 @@ $batch = Client::verifyWebhook(getenv('TF_WEBHOOK_KEY_ID'), getenv('TF_WEBHOOK_S
 python tests/mock.py php test.php
 ```
 
-看到 `PASS` 即通过。覆盖七个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
+看到 `PASS` 即通过。覆盖八个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
