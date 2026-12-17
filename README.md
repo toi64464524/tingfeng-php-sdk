@@ -8,8 +8,6 @@
 
 PHP 8.1+，启用 curl 扩展。在已有 `composer.json` 的项目根目录安装。空目录可先执行 `composer init --name=example/merchant --no-interaction`。
 
-以下命令固定到支持仅传地址创建、省略规则版本和无正文删除的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
-
 ```bash
 composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
 composer require "tingfeng/merchant:1.0.0.x-dev#e63f975855ea34329eb532c14fafe42c332cbf64"
@@ -78,6 +76,8 @@ $item = $client->createAddress($address)['monitor'];
 
 `expires_at` 传未来的 Unix 秒级整数，如 `1893456000`。创建时不传、传 `null` 或空字符串均为永久。修改时省略保留原值，传空取消到期时间。
 
+收款筛选仅对转入生效，详见[美元门槛与估值](API.md#收款门槛与回调估值)。
+
 ### 可选操作：暂停
 
 仅需停止监听时执行下面的代码。恢复时将 `paused` 改成 `active`。
@@ -132,13 +132,3 @@ python tests/mock.py php test.php
 ```
 
 看到 `PASS` 即通过。覆盖七个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
-
-## 收款门槛与回调估值
-
-只有能估值的收款严格低于门槛时才过滤，等于门槛仍通知。转出、授权、冻结、NFT 和资源操作不受该金额限制。地址过期后停止接收所有新事件。
-
-验签后读取 `notifications[].event.amount_usd`。金额为十进制字符串，最多 36 位小数。报价每分钟刷新，中断时沿用上次有效价格。无报价或不适用时为 `null`，历史通知可能缺少字段。首次无报价时保留通知。入账以原币最小单位为准。
-
-每条通知的 `transaction_type` 表示普通交易或内部交易。同一笔 TON 交易可同时包含普通 NFT 转移、上架拍卖和内部 GRAM 转账。按 `notification_id` 去重。
-
-完整调用与验签断言见 [test.php](test.php)。
