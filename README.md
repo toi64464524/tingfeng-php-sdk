@@ -12,7 +12,7 @@ PHP 8.1+，启用 curl 扩展。在已有 `composer.json` 的项目根目录安�
 
 ```bash
 composer config repositories.tingfeng git https://github.com/toi64464524/tingfeng-php-sdk.git
-composer require "tingfeng/merchant:1.0.0.x-dev#6d9b675e21ce46bb70feac1d377a5e3866be14e5"
+composer require "tingfeng/merchant:1.0.0.x-dev#e15dccafda9d171d404f2dbee5627dc189c25597"
 ```
 
 通过 `vendor/autoload.php` 加载。无需配置 Packagist 账号。也可以直接加载本仓库的 `src/Client.php`。
@@ -149,3 +149,22 @@ $data['event_options']['transaction_types'] = [Client::TRANSACTION_NORMAL];
 仅收内部交易时改用 `Client::TRANSACTION_INTERNAL`。两种都收可省略该字段，或同时传两个值。不要传空数组或 `mixed`。
 
 验签后逐条读取 `notifications[].transaction_type`。同笔 TON 交易可同时有普通 NFT 转移或上架拍卖和内部 GRAM 转账，只选普通交易仍能收到已订阅的 NFT 事件。按 `notification_id` 去重。详见 [接口手册](API.md)。
+
+## 地址有效期、最低收款与回调美元估值
+
+过期时间与最低收款金额仅在地址设置。下例继承应用的事件选择，对该地址单独启用 0.10 USD 收款门槛，并在指定时间停止监控。创建时请补充地址和生效高度，修改时带上当前规则版本和生效高度。
+
+~~~json
+{
+  "rule_mode": "inherit",
+  "expires_at": "2030-01-01T00:00:00.000Z",
+  "event_options": {"min_income_usd": "0.10"}
+}
+~~~
+
+- `expires_at` 使用未来 UTC 毫秒时间，传 `null` 清除有效期。创建时省略表示长期监控。
+- `event_options.min_income_usd` 使用非负十进制字符串，整数最多 12 位，小数最多 8 位。创建时省略或设为 `"0"` 表示不限。修改时省略整个 `event_options` 保留原门槛。传入该对象会替换选项，请一并提交要保留的条件。
+- 自定义事件用 `custom`，同时提供 `event_codes`，美元门槛与 `transaction_types` 并列放入 `event_options`。只有可估值的收款严格低于门槛时才过滤。等于门槛仍通知。转出、授权、冻结、NFT 和资源操作不受美元门槛影响。过期后该地址停止接收所有新事件。
+- 验签通过后逐条读取 `notifications[].event.amount_usd`，例如 `"0.123456"`。这是交易原币数量乘以匹配时美元单价，使用十进制字符串，最多 36 位小数。Core 每分钟刷新，行情中断时沿用最后有效报价。无报价或不适用时为 `null`，历史通知可能缺少字段。首次无估值时保留通知。估值仅供筛选和展示，入账以原币最小单位为准。
+
+完整调用与验签断言见 [test.php](test.php)。
