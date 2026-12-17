@@ -70,15 +70,8 @@ final class Client
     {
         return $this->request('POST', 'addresses', is_string($data) ? ['address'=>$data] : $data);
     }
-    private function versioned(string $id, array $data): array
-    {
-        if (!array_key_exists('rule_version', $data)) {
-            $data['rule_version'] = $this->address($id)['monitor']['rule_version'] ?? throw new \UnexpectedValueException('缺少地址规则版本');
-        }
-        return $data;
-    }
-    public function updateAddress(string $id, array $data): array { return $this->request('PATCH', 'addresses/'.self::id($id), $this->versioned($id, $data)); }
-    public function deleteAddress(string $id, array $data = []): array { return $this->request('DELETE', 'addresses/'.self::id($id), $this->versioned($id, $data)); }
+    public function updateAddress(string $id, array $data): array { return $this->request('PATCH', 'addresses/'.self::id($id), $data); }
+    public function deleteAddress(string $id, array $data = []): array { return $this->request('DELETE', 'addresses/'.self::id($id), $data === [] ? null : $data); }
 
     /** $body 必须是 php://input 的原始内容。 */
     public static function verifyWebhook(string $keyId, string $secret, array $headers, string $body): array
