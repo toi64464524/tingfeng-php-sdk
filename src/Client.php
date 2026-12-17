@@ -66,6 +66,10 @@ final class Client
         return $this->request('GET', 'addresses?limit='.$limit.($afterId === '' ? '' : '&after_id='.self::id($afterId)));
     }
     public function address(string $id): array { return $this->request('GET', 'addresses/'.self::id($id)); }
+    public function batchAddresses(string $action, array $items): array
+    {
+        return $this->request('POST', 'addresses/batch', ['action'=>$action, 'items'=>$items]);
+    }
     public function createAddress(array|string $data): array
     {
         return $this->request('POST', 'addresses', is_string($data) ? ['address'=>$data] : $data);

@@ -10,6 +10,8 @@ $client->events();
 $page = $client->addresses(25);
 if ($page['next_after_id']) $page = $client->addresses(25, $page['next_after_id']);
 
+$batch = $client->batchAddresses('query', [['id'=>'monitor_A'], ['id'=>'monitor_B']]);
+if ($batch['results'][1]['status'] !== 404) throw new Exception('分项错误丢失');
 $client->createAddress($address);
 $client->updateAddress('monitor_X', ['expires_at'=>1893456000,'min_income_usd'=>'1','transaction_types'=>['normal']]);
 $client->deleteAddress('monitor_X');
