@@ -12,12 +12,12 @@ if ($page['next_after_id']) $page = $client->addresses(25, $page['next_after_id'
 
 $result = $client->batchCreateAddresses([
     ["address" => "0x1111111111111111111111111111111111111111"],
-    ["address" => "0x2222222222222222222222222222222222222222", "min_income_usd" => "5"]
+    ["address" => "0x2222222222222222222222222222222222222222", "min_income_usd" => "5", "min_expense_usd" => "2.50"]
 ]);
 if ($result['results'][1]['status'] !== 201) throw new Exception('batchCreateAddresses 返回异常');
 $result = $client->batchUpdateAddresses([
     ["id" => "monitor_A", "own_state" => "paused"],
-    ["id" => "monitor_B", "own_state" => "active", "min_income_usd" => "1"]
+    ["id" => "monitor_B", "own_state" => "active", "min_income_usd" => "1", "min_expense_usd" => "2.50"]
 ]);
 if ($result['results'][1]['status'] !== 200) throw new Exception('batchUpdateAddresses 返回异常');
 $result = $client->batchDeleteAddresses([
@@ -33,14 +33,14 @@ if ($result['results'][1]['status'] !== 200) throw new Exception('batchQueryAddr
 $batch = $client->batchAddresses('query', [['id'=>'monitor_A'], ['id'=>'monitor_B']]);
 if ($batch['results'][1]['status'] !== 404) throw new Exception('分项错误丢失');
 $client->createAddress($address);
-$client->updateAddress('monitor_X', ['expires_at'=>1893456000,'min_income_usd'=>'1','transaction_types'=>['normal']]);
+$client->updateAddress('monitor_X', ['expires_at'=>1893456000,'min_income_usd'=>'1', 'min_expense_usd'=>'2.50','transaction_types'=>['normal']]);
 $client->deleteAddress('monitor_X');
 $item = $client->createAddress(['address'=>$address, 'custom_reference'=>'客户-42',
     'event_codes'=>['ethereum.usdt.income'],
-    Client::MIN_INCOME_USD=>"0.10", 'transaction_types'=>[Client::TRANSACTION_NORMAL]])['monitor'];
+    Client::MIN_INCOME_USD=>"0.10", Client::MIN_EXPENSE_USD=>"2.50", 'transaction_types'=>[Client::TRANSACTION_NORMAL]])['monitor'];
 $key = $item['id'];
 $detail = $client->address($key)['monitor'];
-$paused = $client->updateAddress($key, ['rule_version'=>$detail['rule_version'], 'rule_mode'=>'inherit','expires_at'=>'2030-01-01T00:00:00.000Z',Client::MIN_INCOME_USD=>'0.25', 'own_state'=>'paused'])['monitor'];
+$paused = $client->updateAddress($key, ['rule_version'=>$detail['rule_version'], 'rule_mode'=>'inherit','expires_at'=>'2030-01-01T00:00:00.000Z',Client::MIN_INCOME_USD=>'0.25', Client::MIN_EXPENSE_USD=>'2.50', 'own_state'=>'paused'])['monitor'];
 $client->deleteAddress($key, ['rule_version'=>$paused['rule_version']]);
 try { $client->address('missing'); throw new Exception(); }
 catch (Tingfeng\ApiError $e) { if ($e->getCode() !== 404) throw $e; }

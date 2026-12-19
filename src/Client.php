@@ -10,6 +10,7 @@ final class ApiError extends RuntimeException {}
 final class Client
 {
     public const MIN_INCOME_USD = "min_income_usd";
+    public const MIN_EXPENSE_USD = "min_expense_usd";
     public const AMOUNT_USD = "amount_usd";
     public const TRANSACTION_NORMAL = 'normal';
     public const TRANSACTION_INTERNAL = 'internal';
